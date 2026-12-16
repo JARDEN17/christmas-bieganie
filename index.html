@@ -37,7 +37,7 @@ html{
 }
 body{
  margin:0;
- padding:calc(20px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+ padding:calc(20px + env(safe-area-inset-top, 0px)) 20px calc(32px + env(safe-area-inset-bottom, 0px));
  font-family:Arial,sans-serif;
  background-color:#05050e;
  background-image:var(--page-bg);
@@ -99,6 +99,7 @@ input{
  border-radius:10px;font-size:15px;
  outline:none;
  transition:.2s;
+ color-scheme:dark;
 }
 input::placeholder{color:#6d74a3}
 input:focus{
@@ -225,6 +226,130 @@ h3{color:var(--violet-bright);margin-bottom:4px}
 }
 .footer p{color:var(--muted)}
 .note{font-size:12px;color:var(--muted);text-align:center}
+
+/* Sekcja pomiarów i wykresu */
+.body-tracker{
+ background:var(--bg-card);
+ border:1px solid var(--border);
+ padding:18px;
+ border-radius:18px;
+ margin-top:22px;
+ box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.body-tracker h3{
+ margin:0 0 6px;
+ font-size:18px;
+}
+.tracker-sub{
+ font-size:13px;
+ color:var(--muted);
+ margin:0 0 14px;
+}
+.form-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-bottom:12px;
+}
+.field-group{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+}
+.field-group label{
+ font-size:12px;
+ color:var(--muted);
+}
+#mStatus{
+ font-size:13px;
+ color:var(--blue-neon);
+ text-align:center;
+ min-height:18px;
+ margin-top:8px;
+}
+.chart-tabs{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:6px;
+ margin:16px 0 10px;
+}
+.tab-btn{
+ background:#151332;
+ color:var(--muted);
+ border:1px solid #2e2661;
+ padding:9px 6px;
+ font-size:12px;
+ border-radius:10px;
+}
+.tab-btn.active{
+ background:linear-gradient(90deg,rgba(168,85,247,.35),rgba(56,189,248,.28));
+ border-color:var(--blue-neon);
+ color:#ffffff;
+ box-shadow:0 0 12px rgba(56,189,248,.25);
+}
+.chart-box{
+ background:#070713;
+ border:1px solid #2a2258;
+ border-radius:14px;
+ padding:12px 8px 8px;
+ min-height:185px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.chart-empty{
+ font-size:13px;
+ color:var(--muted);
+ text-align:center;
+ padding:20px;
+}
+.chart-box svg{
+ width:100%;
+ height:auto;
+ overflow:visible;
+}
+.history-list{
+ margin-top:14px;
+ display:grid;
+ gap:8px;
+}
+.history-item{
+ background:var(--bg-card-2);
+ border:1px solid #2b235a;
+ border-radius:11px;
+ padding:10px 12px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ font-size:13px;
+}
+.history-date{
+ font-weight:bold;
+ color:var(--violet-bright);
+ display:block;
+ margin-bottom:2px;
+}
+.history-vals{
+ color:var(--text);
+ font-size:12px;
+}
+.history-vals span{
+ color:var(--blue-neon);
+ font-weight:bold;
+}
+.del-btn{
+ background:transparent;
+ border:1px solid #3b2f7a;
+ color:var(--muted);
+ padding:5px 9px;
+ border-radius:8px;
+ font-size:12px;
+}
+.del-btn:hover{
+ border-color:#f43f5e;
+ color:#fda4af;
+}
 </style>
 </head>
 
@@ -291,6 +416,49 @@ h3{color:var(--violet-bright);margin-bottom:4px}
 <p class="note">
  Postępy zapisują się na Twoim koncie online.
 </p>
+
+<!-- Sekcja pomiarów składu ciała i wykresu -->
+<section class="body-tracker">
+ <h3>📊 Pomiary ciała i progres</h3>
+ <p class="tracker-sub">Zapisz swoje wyniki i śledź zmiany na wykresie.</p>
+
+ <form id="measureForm">
+  <div class="form-grid">
+   <div class="field-group">
+    <label for="mWeight">Masa ciała (kg)</label>
+    <input id="mWeight" type="number" step="0.1" min="20" max="300" placeholder="np. 75.5" required>
+   </div>
+   <div class="field-group">
+    <label for="mMuscle">Mięśnie szkieletowe (kg)</label>
+    <input id="mMuscle" type="number" step="0.1" min="5" max="150" placeholder="np. 34.2" required>
+   </div>
+   <div class="field-group">
+    <label for="mFat">Tkanka tłuszczowa (%)</label>
+    <input id="mFat" type="number" step="0.1" min="1" max="70" placeholder="np. 18.5" required>
+   </div>
+   <div class="field-group">
+    <label for="mDate">Data pomiaru</label>
+    <input id="mDate" type="date" required>
+   </div>
+  </div>
+  <button class="primary" style="width:100%" type="submit">Dodaj pomiar ⚡</button>
+ </form>
+
+ <div id="mStatus"></div>
+
+ <div class="chart-tabs">
+  <button type="button" class="tab-btn active" data-metric="weight">Masa ciała</button>
+  <button type="button" class="tab-btn" data-metric="muscle">Mięśnie (kg)</button>
+  <button type="button" class="tab-btn" data-metric="fat">Tłuszcz (%)</button>
+ </div>
+
+ <div class="chart-box" id="chartBox">
+  <div class="chart-empty">Dodaj pierwszy pomiar, aby zobaczyć wykres progresu.</div>
+ </div>
+
+ <div class="history-list" id="historyList"></div>
+</section>
+
 </div>
 
 <!-- Firebase -->
@@ -323,10 +491,15 @@ const distances = [
 ];
 
 let completed = [];
+let measurements = [];
+let activeMetric = 'weight';
 let user = null;
 let busy = false;
 
 const $ = id => document.getElementById(id);
+
+// Ustawienie dzisiejszej daty w formularzu
+$('mDate').value = new Date().toISOString().split('T')[0];
 
 function setStatus(text){
  if(user){
@@ -394,9 +567,201 @@ function makeCalendar(){
   b.addEventListener('click',()=>toggleDay(i));
 
   $('calendar').appendChild(b);
- }
- );
+ });
 }
+
+function formatDateShort(dateStr){
+ const parts = dateStr.split('-');
+ if(parts.length !== 3) return dateStr;
+ return parts[2] + '.' + parts[1];
+}
+
+function renderChart(){
+ const box = $('chartBox');
+ if(!measurements.length){
+  box.innerHTML = '<div class="chart-empty">Dodaj pierwszy pomiar, aby zobaczyć wykres progresu.</div>';
+  return;
+ }
+
+ const sorted = [...measurements].sort((a,b)=>a.date.localeCompare(b.date));
+
+ const meta = {
+  weight: { unit: 'kg', color: '#38bdf8' },
+  muscle: { unit: 'kg', color: '#c084fc' },
+  fat:    { unit: '%',  color: '#a855f7' }
+ }[activeMetric];
+
+ const values = sorted.map(m => Number(m[activeMetric]));
+ let minVal = Math.min(...values);
+ let maxVal = Math.max(...values);
+
+ if(minVal === maxVal){
+  minVal = Math.max(0, minVal - 1);
+  maxVal = maxVal + 1;
+ } else {
+  const pad = (maxVal - minVal) * 0.18;
+  minVal = Math.max(0, minVal - pad);
+  maxVal = maxVal + pad;
+ }
+
+ const W = 440, H = 185;
+ const padL = 38, padR = 22, padT = 24, padB = 30;
+ const plotW = W - padL - padR;
+ const plotH = H - padT - padB;
+
+ const pts = sorted.map((m, idx) => {
+  const val = Number(m[activeMetric]);
+  const x = sorted.length === 1
+   ? padL + plotW / 2
+   : padL + (idx / (sorted.length - 1)) * plotW;
+  const y = padT + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+  return { x, y, val, date: formatDateShort(m.date) };
+ });
+
+ const polylinePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+ const areaPoints = pts.length > 1
+  ? `${pts[0].x.toFixed(1)},${padT + plotH} ${polylinePoints} ${pts[pts.length-1].x.toFixed(1)},${padT + plotH}`
+  : '';
+
+ const midVal = (minVal + maxVal) / 2;
+ const yTicks = [maxVal, midVal, minVal].map(v => ({
+  label: v.toFixed(1),
+  y: padT + plotH - ((v - minVal) / (maxVal - minVal)) * plotH
+ }));
+
+ let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres progresu">
+  <defs>
+   <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="${meta.color}" stop-opacity="0.35"/>
+    <stop offset="100%" stop-color="${meta.color}" stop-opacity="0.0"/>
+   </linearGradient>
+  </defs>`;
+
+ yTicks.forEach(t => {
+  svg += `
+   <line x1="${padL}" y1="${t.y.toFixed(1)}" x2="${W - padR}" y2="${t.y.toFixed(1)}" stroke="#231c4a" stroke-dasharray="3 3" stroke-width="1"/>
+   <text x="${padL - 6}" y="${(t.y + 4).toFixed(1)}" fill="#8f96c4" font-size="10" text-anchor="end">${t.label}</text>
+  `;
+ });
+
+ if(areaPoints){
+  svg += `<polygon points="${areaPoints}" fill="url(#chartGrad)" />`;
+  svg += `<polyline fill="none" stroke="${meta.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />`;
+ }
+
+ const showEvery = Math.ceil(pts.length / 7);
+ pts.forEach((p, idx) => {
+  svg += `
+   <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#070713" stroke="${meta.color}" stroke-width="2.5"/>
+   <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" fill="#eef2ff" font-size="10.5" font-weight="bold" text-anchor="middle">${p.val}${meta.unit}</text>
+  `;
+  if(idx % showEvery === 0 || idx === pts.length - 1){
+   svg += `<text x="${p.x.toFixed(1)}" y="${H - 8}" fill="#8f96c4" font-size="10" text-anchor="middle">${p.date}</text>`;
+  }
+ });
+
+ svg += `</svg>`;
+ box.innerHTML = svg;
+}
+
+function renderHistory(){
+ const list = $('historyList');
+ list.innerHTML = '';
+
+ const sortedDesc = [...measurements].sort((a,b)=>b.date.localeCompare(a.date));
+
+ sortedDesc.forEach(m => {
+  const item = document.createElement('div');
+  item.className = 'history-item';
+
+  const info = document.createElement('div');
+  info.innerHTML = `
+   <span class="history-date">📅 ${m.date}</span>
+   <div class="history-vals">
+    Masa: <span>${m.weight} kg</span> • Mięśnie: <span>${m.muscle} kg</span> • Tłuszcz: <span>${m.fat}%</span>
+   </div>
+  `;
+
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'del-btn';
+  del.textContent = 'Usuń';
+  del.onclick = () => deleteMeasurement(m.id);
+
+  item.append(info, del);
+  list.appendChild(item);
+ });
+}
+
+async function loadMeasurements(){
+ if(!user) return;
+ const snap = await db.collection('users').doc(user.uid).collection('measurements').get();
+ measurements = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+ renderChart();
+ renderHistory();
+}
+
+async function deleteMeasurement(id){
+ if(!user) return;
+ try{
+  await db.collection('users').doc(user.uid).collection('measurements').doc(id).delete();
+  measurements = measurements.filter(m => m.id !== id);
+  renderChart();
+  renderHistory();
+  $('mStatus').textContent = 'Pomiar usunięty.';
+ }catch(e){
+  $('mStatus').textContent = 'Błąd podczas usuwania pomiaru.';
+ }
+}
+
+$('measureForm').onsubmit = async (e) => {
+ e.preventDefault();
+ if(!user){
+  $('mStatus').textContent = 'Najpierw zaloguj się na konto powyżej!';
+  return;
+ }
+
+ const weight = parseFloat($('mWeight').value);
+ const muscle = parseFloat($('mMuscle').value);
+ const fat = parseFloat($('mFat').value);
+ const date = $('mDate').value;
+
+ if(isNaN(weight) || isNaN(muscle) || isNaN(fat) || !date){
+  $('mStatus').textContent = 'Uzupełnij poprawnie wszystkie pola.';
+  return;
+ }
+
+ try{
+  $('mStatus').textContent = 'Zapisywanie pomiaru...';
+  const docRef = await db.collection('users').doc(user.uid).collection('measurements').add({
+   weight,
+   muscle,
+   fat,
+   date,
+   createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  measurements.push({ id: docRef.id, weight, muscle, fat, date });
+  $('mWeight').value = '';
+  $('mMuscle').value = '';
+  $('mFat').value = '';
+  $('mStatus').textContent = 'Pomiar zapisany na Twoim koncie! ✓';
+
+  renderChart();
+  renderHistory();
+ }catch(err){
+  $('mStatus').textContent = 'Błąd zapisu pomiaru: ' + err.message;
+ }
+};
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+ btn.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeMetric = btn.dataset.metric;
+  renderChart();
+ };
+});
 
 async function loadProgress(){
  const ref=db.collection('users').doc(user.uid);
@@ -489,12 +854,16 @@ auth.onAuthStateChanged(async currentUser=>{
  if(user){
   try{
    await loadProgress();
+   await loadMeasurements();
   }catch(e){
-   setStatus('Nie udało się pobrać postępów.');
+   setStatus('Nie udało się pobrać danych.');
   }
  }else{
   completed=[];
+  measurements=[];
   render();
+  renderChart();
+  renderHistory();
   setStatus('Zaloguj się lub utwórz konto.');
  }
 });
